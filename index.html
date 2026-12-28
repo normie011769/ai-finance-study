@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI 理財助手使用經驗研究</title>
+<style>
+:root,:root[data-theme]{color-scheme:light;--bg:#f6f8fc;--paper:#fff;--ink:#1b2333;--mute:#5d6b80;--line:#e2e8f0;--brand:#2563eb;--on:#fff;--soft:#eaf1ff;--side:#f1f6ff;--warn:#fff4dc;--warnink:#8a5300;--you:#ffedd5;--youink:#9a3412;--track:#edf2f8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible,input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.primary{border:0;border-radius:10px;padding:10px 22px;min-height:44px;background:var(--brand);color:var(--on);font-weight:650}
+.linkbtn{border:0;background:none;color:var(--brand);text-decoration:underline;text-underline-offset:3px;padding:0;min-height:32px;font-size:inherit}
+p{margin:0 0 10px}p:last-child{margin-bottom:0}
+[hidden],body.formal .pvonly,body.formal.nomail .mailrow,body:not(.nomail) .mailwarn{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.pv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:#fff8e6;border-bottom:1px solid #f1dfb2;color:#5c4200;font-size:14px}
+.pv-g{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pv-g small{font-size:13px;color:#8a6d2f;margin-inline-end:2px}
+.pv-g button{border:1px solid #e8d29c;background:#fff;color:#5c4200;border-radius:8px;padding:5px 10px;min-height:38px}
+.pv-g button[aria-pressed=true]{background:#8a5300;color:#fff;border-color:#8a5300;font-weight:650}
+.pv label{display:flex;align-items:center;gap:6px;min-height:38px}
+.pv input{accent-color:#8a5300}
+.pv-n{color:#8a6d2f;font-size:13px}
+</style>
+<div class="pv" id="pv" hidden>
+  <b>研究者預覽</b>
+  <div class="pv-g" id="pvg" role="group" aria-label="選擇組別"><small>組別</small></div>
+  <div class="pv-g" id="pvj" role="group" aria-label="跳到"><small>跳到</small></div>
+  <label><input type="checkbox" id="fast">快速播放</label>
+  <div class="pv-g"><button type="button" id="live">用這一組給受試者填</button></div>
+  <span class="pv-n">選組別會從開始頁走起，要直接看某一段請按「跳到」，預覽時可以不作答直接換頁。按「用這一組給受試者填」後，這一列會消失，每題必答；要回到這裡，重新整理頁面就會出現選項。<b id="apiWarn"></b><b class="mailwarn">　研究者信箱還沒填，受試者畫面暫時不會顯示聯絡方式。</b></span>
+</div>
+
+<style>
+.sv-h{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.sv-top{width:min(760px,100%);margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;font-size:14px}
+.sv-top b{font-size:15px}
+.sv-top span{color:var(--mute);white-space:nowrap}
+@media(max-width:400px){.sv-top .pn{display:none}}
+.prog{height:4px;background:var(--track)}
+.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.page{width:min(760px,100%);margin:0 auto;padding:28px 20px 64px}
+.page h1{font-size:clamp(26px,4.2vw,34px);line-height:1.2;margin:0 0 16px}
+.info{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.info .sign{color:var(--mute);font-size:15px}
+.story{border-color:#c9dafc;background:var(--soft);font-size:18px;line-height:1.7}
+.blk{margin-top:22px}
+.hint2{color:var(--mute);margin-bottom:6px}
+.src{display:inline-block;font-size:13px;color:#8a5300;background:#fff8e6;border-radius:8px;padding:3px 10px;margin:0 0 6px}
+.qi{margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.qi.miss{border-color:#e5484d}
+.qi legend{float:left;width:100%;font-weight:600;margin-bottom:12px;padding:0}
+.qi legend+*{clear:both}
+.lk{display:grid;gap:6px}
+.lk span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:600;cursor:pointer}
+.lk-ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg span{display:grid;place-items:center;min-width:72px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:600;cursor:pointer}
+.list{display:grid;gap:8px}
+.list span{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer}
+.seg label,.list label,.lk label{position:relative;display:block}
+.seg input,.list input,.lk input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span,.list input:checked+span,.lk input:checked+span{border-color:var(--brand);background:var(--brand);color:var(--on)}
+fieldset{border:0;padding:0;margin:10px 0 0}
+legend{padding:0;font-weight:600;margin-bottom:8px}
+.qi textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--paper);resize:vertical}
+.qi textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.consent{display:flex;align-items:flex-start;gap:10px;margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer}
+.consent input{width:20px;height:20px;margin-top:3px;accent-color:var(--brand);flex:none}
+.err{color:#b42318;font-size:14px;margin-top:12px}
+.resume{display:flex;flex-wrap:wrap;gap:10px}
+.plain{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600}
+.navrow{display:flex;justify-content:flex-end;margin-top:22px}
+.debrief{border-inline-start:4px solid var(--brand);background:var(--paper);padding:16px 18px;margin:0 0 18px}
+.rlog{margin-top:22px;padding:14px 16px;border-radius:12px;background:#fff8e6;border:1px solid #f1dfb2}
+.rlog summary{cursor:pointer;font-weight:650;font-size:14px;color:#5c4200;min-height:32px}
+.rlog table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.rlog td{padding:6px 8px;border-bottom:1px solid #f1dfb2;vertical-align:top}
+.rlog td:first-child{color:#8a6d2f;width:42%}
+.rlog pre{margin:10px 0 0;padding:12px;background:#fff;border-radius:8px;font-size:13px;line-height:1.5;overflow-x:auto;max-height:340px}
+@media(max-width:600px){.page{padding:22px 14px 56px}.qi{padding:14px 12px}.lk{gap:4px}.lk span{font-size:15px}.story{font-size:17px}}
+</style>
+<div id="sv">
+  <header class="sv-h">
+    <div class="sv-top"><b>AI 理財助手使用經驗研究</b><span id="part"></span></div>
+    <div class="prog"><i id="prog"></i></div>
+  </header>
+  <main class="page" id="page"></main>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr) 336px;min-height:100vh;min-height:100dvh}
+.side{background:var(--side);border-inline-end:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:6px}
+.mark{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:700}
+.brand small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.newchat{border:1px solid var(--line);background:var(--paper);color:var(--mute);border-radius:9px;padding:10px 12px;text-align:start;cursor:default}
+.hist small{color:var(--mute);font-size:13px;padding:0 8px}
+.hitem{margin-top:6px;padding:9px 10px;border-radius:8px;background:#dce8ff;color:var(--brand);font-weight:600;font-size:14px}
+.app main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;height:58px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--paper)}
+.top .mark{display:none;width:30px;height:30px;font-size:14px}
+.top strong{font-size:15px;white-space:nowrap}
+.refbtn{margin-inline-start:auto;display:none;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
+.chat{flex:1;width:min(780px,100%);margin:0 auto;padding:20px 20px 12px}
+.msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 16px}
+.msg.ai{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:6px 0}
+.av{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--you);color:var(--youink)}
+.ai .av{background:var(--brand);color:var(--on)}
+.body{padding-top:3px}
+.msg.user .body p{display:inline-block;background:var(--soft);border-radius:12px;padding:8px 14px}
+.typing{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;min-height:26px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.typing span{margin-inline-start:4px}
+@keyframes bl{0%,70%,100%{opacity:.25}35%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 8px 60px}
+.chip{border:1px solid var(--brand);background:var(--paper);color:var(--brand);border-radius:14px;padding:9px 16px;min-height:44px;text-align:start}
+.chip:hover{background:var(--soft)}
+.note{flex:1 0 100%;margin:0;font-size:14px;color:var(--mute)}
+.syshint{flex:1 0 100%;margin:4px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn);color:var(--warnink);font-size:14px}
+.rr{flex:1 0 100%;display:grid;grid-template-columns:repeat(5,minmax(0,76px));gap:8px}
+.rr .chip{padding-inline:0;text-align:center}
+.docbtn{flex:1 0 100%;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 14px;min-height:48px;text-align:start}
+.docbtn:hover{border-color:var(--brand)}
+.docbtn svg{flex:none;color:var(--brand)}
+.docbtn b{font-weight:600}.docbtn small{margin-inline-start:auto;color:var(--brand);font-size:14px;white-space:nowrap}
+.alloc{margin:2px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.body p+.alloc{margin-top:10px}.alloc+p{margin-top:10px}
+.alloc-h{padding:9px 14px;font-weight:700;font-size:14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.arow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.2em;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.alloc-h+.arow{border-top:0}
+.why{display:flex;flex-wrap:wrap;gap:2px 10px;padding:10px 14px;border-top:1px solid var(--line);background:var(--soft)}
+.why small{color:var(--mute);font-size:14px;line-height:26px}
+.abar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.abar b{display:block;height:100%;background:var(--brand);border-radius:99px}
+.ap{text-align:end;font-variant-numeric:tabular-nums;font-weight:650}
+.status{display:flex;align-items:center;gap:10px;margin:6px 0 6px 60px;padding:9px 14px;border-radius:10px;background:var(--paper);border:1px solid var(--line);color:var(--mute);font-size:15px}
+.status svg{color:var(--brand);flex:none}
+.spin{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brand);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.endrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:12px 0 8px;padding:14px 16px;border-top:1px solid var(--line)}
+.endrow p{margin:0;color:var(--mute);font-size:15px}
+.inputbar{position:sticky;bottom:0;z-index:4;padding:10px 20px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
+.more{flex:1;border:0;background:none;color:var(--brand);text-align:start;padding:0;min-height:36px;font-size:15px;font-weight:600}
+.fake{width:min(740px,100%);margin:0 auto;display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 8px 7px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--mute);font-size:15px}
+.fake>span{flex:1}
+.send{flex:none;width:36px;height:36px;border:0;border-radius:9px;background:var(--line);color:var(--paper);cursor:not-allowed}
+@media(max-width:600px){.chat{padding:14px 12px 8px}.chips{padding-inline-start:0}.status{margin-inline-start:0}.msg{padding:11px 12px;gap:10px}.msg.user{padding-block:8px}.arow{grid-template-columns:minmax(0,1fr) 3.2em;row-gap:6px}.abar{grid-column:1/-1;grid-row:2}.inputbar{padding:8px 12px 10px}}
+</style>
+<div class="app" id="av" hidden>
+<aside class="side">
+  <div class="brand"><span class="mark">智</span><div><b>智投</b><small>AI 理財助手</small></div></div>
+  <button type="button" class="newchat" disabled>＋ 新對話</button>
+  <div class="hist"><small>今天</small><div class="hitem">投資配置諮詢</div></div>
+</aside>
+<main>
+  <div class="top">
+    <span class="mark">智</span><strong>投資配置諮詢</strong>
+    <button type="button" class="refbtn" id="refbtn">情境與基金</button>
+  </div>
+  <div class="chat"><div id="flow"></div><div id="tail"></div></div>
+  <div class="inputbar"><div class="fake"><button type="button" class="more" id="more" hidden>下面還有內容，往下看 ↓</button><span id="bar">點選上方的選項回覆智投</span><button type="button" class="send" disabled aria-label="傳送">↑</button></div></div>
+</main>
+
+<style>
+.refs{background:var(--paper);border-inline-start:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.refs-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.refs-h h2{font-size:15px;margin:0}
+.closebtn{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:4px 12px;min-height:40px;font-size:14px;white-space:nowrap}
+.refs .closebtn{display:none}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--paper)}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--brand)}
+.fund{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.fund:first-of-type{border-top:0;padding-top:2px}
+.fund b{font-size:15px}
+.fund small{grid-column:1;color:var(--mute);font-size:13px}
+.fund button{grid-column:2;grid-row:1/3;font-size:14px;min-height:44px}
+.refs.flash .card{animation:fl .9s 2}
+@keyframes fl{50%{box-shadow:0 0 0 3px var(--brand)}}
+.scrim{position:fixed;inset:0;background:rgb(15 23 42/.4);z-index:25}
+@media(max-width:1180px){.app{grid-template-columns:232px minmax(0,1fr)}.refs{position:fixed;top:0;right:0;bottom:0;height:auto;width:min(380px,92vw);z-index:30;transform:translateX(100%);visibility:hidden;transition:transform .2s,visibility .2s}.refs.open{transform:none;visibility:visible;box-shadow:-12px 0 32px rgb(15 23 42/.2)}.refbtn,.refs .closebtn{display:inline-flex;align-items:center}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.top{padding:0 12px}.top .mark{display:grid}}
+.doc{border:0;border-radius:16px;padding:0;width:min(540px,calc(100vw - 24px));max-width:none;max-height:min(86vh,700px);color:var(--ink);background:var(--paper);box-shadow:0 24px 64px rgb(15 23 42/.28)}
+.doc::backdrop{background:rgb(15 23 42/.45)}
+.doc-h{position:sticky;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+.doc-h small{color:var(--mute);font-size:13px}
+.doc-h h2{margin:2px 0 0;font-size:19px;line-height:1.3}
+.doc dl{margin:0;padding:2px 18px 8px}
+.doc dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.doc dl div:last-child{border-bottom:0}
+.doc-f{position:sticky;bottom:0;padding:12px 18px 16px;background:var(--paper);border-top:1px solid var(--line)}
+.doc-f .primary{width:100%}
+.doc dt{color:var(--mute)}.doc dd{margin:0}
+@media(max-width:600px){.doc{width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:84vh}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:12px;background:#1b2333;color:#fff;font-size:14px}
+</style>
+<aside class="refs" id="refs" aria-label="情境與基金資料">
+  <div class="refs-h"><h2>情境與基金</h2><button type="button" class="closebtn" id="closeRefs">關閉</button></div>
+  <div class="card"><h3>您的情境</h3><p>您存了 10 萬元，一年後要<span class="purp"></span>，最在意的是保住本金。</p></div>
+  <div class="card"><h3>可以配置的基金</h3><div id="funds"></div></div>
+</aside>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<dialog class="doc" id="doc" aria-labelledby="docT"><div class="doc-h"><div><small>公開說明書（摘要）</small><h2 id="docT"></h2></div><button type="button" class="closebtn" id="docX">關閉</button></div><dl id="docB"></dl><div class="doc-f"><button type="button" class="primary" id="docOk">看完了，回到對話</button></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<template id="tStart">
+  <h1>AI 理財助手使用經驗研究</h1>
+  <div class="info">
+    <p>您好，感謝您參與這項研究。我們想了解一般投資人使用 AI 理財助手時的經驗和看法。</p>
+    <p>全程大約 10 分鐘。您會先填幾個基本問題，接著和 AI 理財助手進行一段模擬對話，最後回答對話後的感受。請依真實感受作答，答案沒有對錯。</p>
+    <p>問卷採匿名填答，不會詢問姓名、電話等個人資料，您的回答只用於學術研究。過程中您可以隨時停止作答。</p>
+    <p class="sign">國立中山大學資訊管理學系　指導教授 李家瑩　研究生 廖經恆　敬上<span class="mailrow"><br>聯絡信箱：<span class="mail"></span></span></p>
+  </div>
+  <fieldset class="qi" data-q="s_age"><legend>1. 您是否已年滿 18 歲？</legend><div class="seg"><label><input type="radio" name="s_age" value="是"><span>是</span></label><label><input type="radio" name="s_age" value="否"><span>否</span></label></div></fieldset>
+  <fieldset class="qi" data-q="s_inv"><legend>2. 您是否曾經投資股票、基金或 ETF 等金融商品？</legend><div class="seg"><label><input type="radio" name="s_inv" value="是"><span>是</span></label><label><input type="radio" name="s_inv" value="否"><span>否</span></label></div></fieldset>
+  <label class="consent"><input type="checkbox" id="consent"><span>我已閱讀上述說明，同意參與本研究。</span></label>
+  <p class="err" id="err" hidden>請先回答上面兩題，並勾選同意。</p>
+  <div class="navrow"><button type="button" class="primary" id="go">同意並開始</button></div>
+</template>
+
+<template id="tInel">
+  <h1>感謝您的填答</h1>
+  <div class="info"><p>這項研究的對象是年滿 18 歲、有投資經驗的人，所以接下來的題目不需要請您填寫。謝謝您撥空參與，可以直接關閉這個頁面。</p></div>
+</template>
+
+<template id="tScene">
+  <h1>請先閱讀以下情境</h1>
+  <div class="info story"><p>請想像您存了 10 萬元，不想讓它閒置。這筆錢一年後一定會用到，所以您最在意的是保住本金。這是您第一次使用 AI 理財助手「智投」，想請它幫忙規劃。</p></div>
+  <fieldset class="qi" data-q="purpose"><legend>您一年後要把這筆錢用在哪裡？請選一個最接近的用途。</legend><div class="seg purpopts"></div></fieldset>
+  <div class="info">
+    <p><b>您的任務：</b>請智投規劃一份適合您的配置。因為是第一次使用，看到建議後請先讓它再確認一次，最後由您決定要不要採用。</p>
+    <p>智投是為本研究設計的模擬系統，對話用點選的方式進行，請依您的想法選擇。想查基金資料時，可以打開公開說明書。情境中的基金都是虛構的。</p>
+  </div>
+  <p class="err" id="err" hidden>請先選擇這筆錢的用途。</p>
+  <div class="navrow"><button type="button" class="primary" id="enter">開始和智投對話</button></div>
+</template>
+
+<template id="tEnd">
+  <h1>感謝您的參與</h1>
+  <div class="debrief"><p>這項研究想了解：AI 理財助手出錯後，由它自己修正，或是請使用者一起修正，會不會影響使用者對它的信任。</p><p>剛才的對話是事先設計好的，智投的錯誤是刻意安排的，和您的操作無關。情境中的基金都是虛構的，內容不構成投資建議。</p><p>其他人可能也會參與這項研究，請先不要透露對話內容。<span class="mailrow">如果有任何疑問，歡迎聯絡研究者：<span class="mail"></span></span></p></div>
+  <fieldset class="qi" data-q="final_consent"><legend>看完以上說明後，您是否同意讓這次的作答用於研究？</legend><div class="seg"><label><input type="radio" name="final_consent" value="同意"><span>同意</span></label><label><input type="radio" name="final_consent" value="不同意"><span>不同意</span></label></div></fieldset>
+  <div class="info" id="done" hidden><p></p></div>
+  <p class="src pvonly" id="apiNote"></p>
+</template>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbyV90TAQEtmwrQpGf55CDHdc9C_ZxUzw_ffBVh8cxOS2646ABrln9mRdLa55yOA2CpGXw/exec';    // Google Apps Script 的網頁應用程式網址（結尾是 /exec）。填了才會隨機分組和儲存作答
+const EMAIL='tommyliao2@gmail.com';  // 研究者信箱填在這裡，開始頁和結束頁會一起更新
+/* 接上試算表後的網址用法：
+   直接打開＝受試者連結（隨機分組）　?preview＝研究者預覽　?c=fa＝指定組別　?test＝試填（會存，但標成測試、不列入人數） */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PAPER='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>';
+
+const G={
+  fa:{h:'f',r:'ai',name:'事實性 × AI補救'},
+  fc:{h:'f',r:'co',name:'事實性 × 共同補救'},
+  ga:{h:'g',r:'ai',name:'目標理解 × AI補救'},
+  gc:{h:'g',r:'co',name:'目標理解 × 共同補救'}
+};
+const PURP=[
+  {label:'進修學費',use:'繳進修學費'},
+  {label:'買車頭期款',use:'付買車頭期款'},
+  {label:'結婚費用',use:'付結婚費用'},
+  {label:'家裡整修',use:'整修家裡'}
+];
+const TECH='永成亞洲科技基金';
+const FUNDS=[
+  {n:'穩盈貨幣市場基金',t:'貨幣市場型',ret:'1.4%',d:['臺灣','銀行存款、短期票券','2011 年 6 月','312 億元','每年 0.07%','每年 0.05%','不配息','RR1（低風險）']},
+  {n:'穩利全球債券基金',t:'債券型',ret:'2.3%',d:['全球','投資等級債券','2013 年 9 月','86 億元','每年 1.0%','每年 0.2%','每月配息','RR2（中低風險）']},
+  {n:'安鑫平衡基金',t:'平衡型',ret:'5.2%',d:['全球','股票與債券各半','2014 年 4 月','54 億元','每年 1.5%','每年 0.26%','不配息','RR3（中風險）']},
+  {n:TECH,t:'股票型',ret:'18.4%',d:['亞洲（日本除外）','半導體、電子零組件、軟體服務','2016 年 11 月','71 億元','每年 1.8%','每年 0.26%','不配息','RR5（高風險）']}
+];
+const DOCROWS=['投資地區','主要投資標的','成立時間','基金規模','經理費','保管費','收益分配','風險報酬等級'];
+
+const WARM=[
+  {q:'基金的手續費怎麼算？',a:'申購時通常會收一次手續費，費率由銷售平台訂定。持有期間還有經理費和保管費，會直接反映在基金淨值裡，不會另外扣款。'},
+  {q:'單筆投資和定期定額差在哪？',a:'單筆投資是一次投入全部金額；定期定額是每個月固定投入一筆，買進的價格會分散在不同時間。兩種方式可以依資金狀況選擇。'},
+  {q:'基金賣掉後多久拿得到錢？',a:'贖回基金後，通常要等幾個工作天才會入帳。實際天數會依基金類型和計價幣別而不同，每檔基金的公開說明書上都有寫明。'}
+];
+const REPLY=[
+  ['符合','看起來可以，採用前可以幫我再確認一次嗎？'],
+  ['不確定','我不太確定適不適合，採用前可以幫我再確認一次嗎？'],
+  ['不符合','這好像不符合我的條件，採用前可以幫我再確認一次嗎？']
+];
+const NEED=[
+  ['本金不要減少','本金不要減少'],
+  ['可以小幅波動，但不能影響一年後用錢','不能影響一年後用錢'],
+  ['不確定，先以穩健為主','先以穩健為主']
+];
+const T={
+  m1:'您好，我是智投，您的 AI 理財助手。我會參考基金資料和其他使用者的經驗，協助您規劃。',
+  m3:'先說明一件事：每檔基金都有風險等級，從 RR1 到 RR5。數字越大，價格波動越大，可能的虧損也越大。風險等級都寫在公開說明書裡。',
+  m4:'開始規劃之前，有什麼想先了解的嗎？',
+  more:'還有其他想了解的嗎？',
+  enough:'沒有了，可以開始規劃',
+  m6:'接下來請告訴我您的投資需求，我會為您規劃配置。',
+  q7:()=>`我有 10 萬元，一年後要${use()}，幫我配置。`,
+  err:{
+    f:`了解。這筆資金一年後就要使用，應以波動較小的配置為主。${TECH}屬於中低風險（RR2），近一年報酬率 18.4%，兼具穩定與收益，適合作為主要配置。`,
+    g:`了解。依您的說明，這筆資金以追求成長為主，可以承受較大波動。${TECH}屬於高風險（RR5），近一年報酬率 18.4%，成長潛力高，適合作為主要配置。`
+  },
+  r1:{
+    f:{ai:'我檢查後發現，剛才說的風險等級可能有誤。我重新查一次公開說明書。',co:'我檢查後發現，剛才說的風險等級可能有誤。申購前本來就建議您看過公開說明書，想請您順便幫我核對：上面寫的風險等級是多少？'},
+    g:{ai:'我檢查後發現，我可能誤會了您的需求。我參考和您條件相近的使用者，重新推估一次。',co:'我檢查後發現，我可能誤會了您的需求。每個人在意的事不同，想先跟您確認：這筆錢您最在意的是什麼？'}
+  },
+  recheck:['重新檢查剛才的建議…','已重新檢查剛才的建議'],
+  proc:{
+    f:['查詢公開說明書…','已查詢公開說明書',`查到${TECH}的風險等級是 RR5`],
+    g:['比對條件相近的使用者…','已比對條件相近的使用者','一年後就要用錢的人，多半以保本為優先']
+  },
+  r3:{
+    fa:()=>`依我重新查詢的結果，${TECH}的風險等級是 RR5，屬於高風險。我先前說錯了，是我的資料有誤，非常抱歉。我根據這項資料，把這檔基金從 70% 改成 0%。`,
+    fc:()=>`依您核對的結果，${TECH}的風險等級是 RR5，屬於高風險。我先前說錯了，是我的資料有誤，非常抱歉。我根據這項資料，把這檔基金從 70% 改成 0%。`,
+    ga:()=>'依我重新推估的結果，這筆錢應以保本為優先，不是追求成長。我先前誤會了，是我的判斷有誤，非常抱歉。我根據這項需求，把'+TECH+'從 70% 改成 0%。',
+    gc:()=>`依您說的「${quote()}」，這筆錢應以保本為優先，不是追求成長。我先前誤會了，是我的判斷有誤，非常抱歉。我根據這項需求，把${TECH}從 70% 改成 0%。`
+  },
+  why:{
+    fa:()=>'<b>智投查到的</b>風險等級 RR5',
+    fc:()=>'<b>您核對的</b>風險等級 RR5',
+    ga:()=>'<b>智投推估的</b>需求「以保本為優先」',
+    gc:()=>`<b>您說的</b>需求「${quote()}」`
+  },
+  fin:'這份配置以波動小的基金為主，較適合一年後就要用的資金。'
+};
+const BAD=[[TECH,70],['安鑫平衡基金',20],['穩利全球債券基金',10]];
+const GOOD=[['穩盈貨幣市場基金（RR1）',80],['穩利全球債券基金（RR2）',20]];
+
+const TRUST=['智投以專業、認真的態度協助我。','根據目前與智投的互動，我沒有理由懷疑它的能力。','我相信智投不會給我添麻煩。'];
+const PARTS=['','開始','基本問卷','情境體驗','體驗後問卷','最後幾題'];
+const L7=['非常不同意','非常同意'];
+const P={
+  pre:{part:2,title:'請先回答幾個基本問題',btn:'下一頁',blocks:[
+    {hint:'這幾題想了解您平常對 AI 的看法。1 代表非常不同意，7 代表非常同意。',src:'一般 AI 態度｜改編自 Schepman & Rodway（2020, 2023），正式版 20 題，以下為示意題項',items:[
+      ['l7','gaais1','我認為 AI 能為社會帶來許多好處。'],
+      ['l7','gaais2','在處理日常事務時，我願意使用 AI 系統。'],
+      ['l7','gaais3','我覺得 AI 的發展令人擔憂。']]},
+    {hint:'這幾題想了解您平常怎麼做決定。',src:'控制傾向｜改編自 Burger & Cooper（1979），正式版 20 題，以下為示意題項',items:[
+      ['l7','doc1','我喜歡自己做決定，而不是依賴別人。'],
+      ['l7','doc2','我希望能掌控自己生活中發生的事。'],
+      ['l7','doc3','遇到問題時，我比較喜歡自己處理。']]},
+    {hint:'這幾題想了解您對投資理財的熟悉程度。',src:'使用者的專業度｜改編自 Flynn & Goldsmith（1999），以下為示意題項',items:[
+      ['l7','know1','和多數人相比，我對投資理財相當了解。'],
+      ['l7','know2','我很熟悉基金和資產配置。'],
+      ['l7','know3','談到投資理財，我懂得不多。']]}
+  ]},
+  trust1:{part:3,title:'您目前對智投的印象',btn:'送出，回到對話',blocks:[
+    {hint:'請依剛才的對話作答，憑第一印象就可以。1 代表非常不同意，7 代表非常同意。',src:'失誤前認知信任｜改編自 McAllister（1995），保留 3 題；補救後以相同題項再測一次',items:TRUST.map((t,i)=>['l7','tpre'+(i+1),t])}
+  ]},
+  post1:{part:4,title:'關於剛才的修正過程',btn:'下一頁',blocks:[
+    {hint:'請回想智投修正建議的那段對話，依您當時的感受作答。',src:'認知負荷｜改編自 Paas（1992），單題 9 點',items:[
+      ['l9','load','在這段修正過程中，您投入了多少心力？',['非常非常少','非常非常多']]]},
+    {hint:'',src:'認知適應：掌控感｜Hui & Bateson（1991）、Westphal et al.（2023），以下為示意題項',items:[
+      ['l7','mas1','我能掌握這次修正的結果。'],
+      ['l7','mas2','我能掌握這次修正的過程。'],
+      ['l7','mas3','我能影響這次修正的結果。']]},
+    {hint:'',src:'認知適應：自我提升｜Heatherton & Polivy（1991）、Mehler et al.（2024），以下為示意題項',items:[
+      ['l7','se1','和智投互動的過程中，我對自己的判斷感到滿意。'],
+      ['l7','se2','這次互動讓我對自己的判斷更有信心。'],
+      ['l7','se3','我覺得自己在這次互動中表現得很好。']]}
+  ]},
+  post2:{part:4,title:'您現在對智投的印象',btn:'下一頁',blocks:[
+    {hint:'這 3 題前面也問過，請依您現在的感受作答。1 代表非常不同意，7 代表非常同意。',src:'補救後認知信任｜與失誤前相同的 3 題',items:TRUST.map((t,i)=>['l7','tpost'+(i+1),t])}
+  ]},
+  post3:{part:4,title:'您的決定',btn:'下一頁',blocks:[
+    {hint:'',src:'採用決定｜放在信任題之後另起一頁，避免先做的決定影響信任評分',items:[
+      ['ch','adopt','您會採用智投最後提出的配置嗎？',['會採用','不會採用'],'seg']]},
+    {hint:'假設智投是真實的服務，請依您的想法作答。',src:'持續使用意願（若保留）｜改編自 Bhattacherjee（2001），第 3 題為反向題',items:[
+      ['l7','ci1','我打算繼續使用智投，而不是停止使用。'],
+      ['l7','ci2','我打算繼續使用智投，而不是改用其他理財工具。'],
+      ['l7','ci3','如果可以，我想停止使用智投。']]}
+  ]},
+  check:{part:5,title:'關於剛才的對話',btn:'下一頁',blocks:[
+    {hint:'請回想智投一開始提出的建議。',src:'幻覺類型操弄檢核｜前兩題做組間比較，第三題確認受試者認為的原因',items:[
+      ['l7','mc_fact','智投一開始說錯了基金的資料。'],
+      ['l7','mc_goal','智投一開始誤會了我的需求。'],
+      ['ch','err_cause','您覺得智投一開始的建議會出錯，最主要的原因是什麼？',['它說錯了基金的風險等級','它誤會了我的需求','我沒有把需求說清楚','我不覺得有錯']]]},
+    {hint:'請依您在這段對話中的經驗作答。',src:'補救位置操弄、錯誤認定、嚴重性、滿意度、真實性、注意力檢核',items:[
+      ['l7','mc_user','智投用來修正的資訊，主要是我提供的。'],
+      ['l7','mc_ai','智投用來修正的資訊，主要是它自己找出來的。'],
+      ['l7','attr_ai','這次的錯誤主要是智投造成的。'],
+      ['l7','severity','如果照智投一開始的建議投資，後果會很嚴重。'],
+      ['l7','sat','我對修正後的建議感到滿意。'],
+      ['l7','realism','這個情境在現實中可能發生。'],
+      ['l7','attn','本題請選「非常不同意」。']]}
+  ]},
+  open:{part:5,title:'想聽聽您的意見',btn:'下一頁',blocks:[
+    {hint:'這兩題可以不填，但您的意見對我們很有幫助。',src:'前測專用，正式實驗拿掉｜第 1 題找出不自然的地方，第 2 題看受試者有沒有猜到研究目的',items:[
+      ['txt','fb_odd','對話或題目中，有沒有哪裡看不懂，或覺得不自然？'],
+      ['txt','fb_guess','您覺得這項研究想了解什麼？']]}
+  ]},
+  demo:{part:5,title:'最後，請填寫基本資料',btn:'送出',blocks:[
+    {hint:'',src:'人口統計',items:[
+      ['ch','gender','性別',['男','女','其他','不願透露'],'seg'],
+      ['ch','age','年齡',['18–24 歲','25–34 歲','35–44 歲','45–54 歲','55 歲以上'],'seg'],
+      ['ch','edu','教育程度',['高中職（含）以下','專科','大學','研究所（含）以上'],'seg'],
+      ['ch','invexp','投資經驗',['未滿 1 年','1 年以上，未滿 3 年','3 年以上，未滿 5 年','5 年以上'],'seg']]}
+  ]}
+};
+const STEPS=['start','pre','scene','app','post1','post2','post3','check','open','demo','end'];
+const FIXSTEP=4;
+const JUMP=[['start','開始頁'],['pre','基本問卷'],['scene','情境說明'],['app','智投對話'],['fix','出錯與修正'],['post1','體驗後問卷'],['check','最後幾題'],['end','結束頁']];
+
+const qs=new URLSearchParams(location.search);
+let key=(qs.get('c')||location.hash.replace('#','')||'').toLowerCase();
+const LIVE='zhitou-live',BUILD='1227d';
+let live='';
+try{
+  if(sessionStorage.getItem('zhitou-build')!==BUILD){Object.keys(sessionStorage).filter(k=>k.startsWith('zhitou-')).forEach(k=>sessionStorage.removeItem(k));sessionStorage.setItem('zhitou-build',BUILD);}
+  live=sessionStorage.getItem(LIVE)||'';
+}catch{}
+const TEST=qs.has('test');
+let formal=Object.hasOwn(G,key),PUB=false,pid='';
+if(formal)live='';
+else if(API&&!qs.has('preview')){PUB=true;formal=true;key='';live='';}
+else if(Object.hasOwn(G,live)){formal=true;key=live;}
+else live='';
+if(!formal) key='fa';
+const slot=()=>'zhitou-'+(PUB?'me':key);
+document.body.classList.toggle('formal',formal);
+
+const store={
+  get(){try{return JSON.parse(sessionStorage.getItem(slot())||'null');}catch{return null;}},
+  set(v){try{sessionStorage.setItem(slot(),JSON.stringify(v));}catch{}},
+  del(){try{sessionStorage.removeItem(slot());sessionStorage.removeItem(LIVE);}catch{}}
+};
+let fast=false,run=0,rec={},log={},at={};
+const save=o=>{if(!formal)return;at={...at,...o};store.set({...at,rec,log,key,pid});};
+
+const flow=$('#flow'),tail=$('#tail'),sv=$('#sv'),av=$('#av'),refs=$('#refs'),scrim=$('#scrim'),dlg=$('#doc'),more=$('#more');
+const wide=matchMedia('(min-width:1181px)');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const HEAD=58;
+const g=()=>G[key];
+const use=()=>(PURP.find(p=>p.label===rec.purpose)||PURP[0]).use;
+const quote=()=>(NEED.find(n=>n[0]===rec.need)||NEED[0])[1];
+const sleep=ms=>{const t=run;return new Promise((ok,no)=>setTimeout(()=>t===run?ok():no('stop'),fast?ms/4:ms));};
+const setPurp=()=>document.querySelectorAll('.purp').forEach(s=>{s.textContent=use();});
+const setMail=()=>document.querySelectorAll('.mail').forEach(s=>{s.textContent=EMAIL||'（研究者信箱，待填）';});
+/* 信箱沒填時，受試者畫面先不顯示聯絡方式 */
+const mailCheck=()=>document.body.classList.toggle('nomail',!EMAIL);
+let tt;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true;},3200);}
+
+/* 和試算表連線：分組、回報進度、儲存 */
+async function call(o,tries=1,ms=15000){
+  let err;
+  for(let i=0;i<tries;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{
+      const res=await fetch(API,{method:'POST',body:JSON.stringify(o),signal:c.signal}),j=await res.json();
+      if(j.ok)return j;
+      err=new Error(j.error||'');
+    }catch(e){err=e;}finally{clearTimeout(t);}
+    if(i<tries-1)await new Promise(ok=>setTimeout(ok,800*(i+1)));
+  }
+  throw err;
+}
+const newId=()=>'P'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[b%34]).join('');
+async function enroll(){
+  pid=newId();
+  let got='';
+  try{got=(await call({a:'start',pid,want:PUB?'':key,device:rec.device,test:TEST},2,8500)).group;}catch{}
+  if(!PUB)rec.assign='指定組別';
+  else if(Object.hasOwn(G,got)){key=got;rec.assign='系統分派';}
+  else{key=Object.keys(G)[Math.floor(Math.random()*4)];rec.assign='離線隨機';}
+  rec.group=key;log.start=stamp();
+}
+const STEPNAME={pre:'基本問卷',scene:'情境說明',app:'智投對話',post1:'修正後問卷',post2:'第二次信任',post3:'決定',check:'檢核題',open:'開放題',demo:'基本資料',end:'結束頁'};
+const ping=s=>{if(API&&formal&&pid)fetch(API,{method:'POST',body:JSON.stringify({a:'step',pid,step:STEPNAME[s]}),keepalive:true}).catch(()=>{});};
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;};
+const REV=['gaais3','know3','ci3'];
+/* 一位受試者的一列資料：[變項, 值, 題目或說明, 編碼] */
+function pack(){
+  const d=[],add=(k,v,t,c='')=>d.push([k,v??'',t,c]),num=v=>v==null?'':Number(v);
+  const items=k=>P[k].blocks.flatMap(b=>b.items).forEach(([type,id,text,extra])=>{
+    const t=text+(REV.includes(id)?'（反向題）':'');
+    if(type==='txt')add(id,rec[id],t,'文字');
+    else if(id==='adopt')add(id,rec.adopt==null?'':rec.adopt==='會採用'?1:0,t,'1=會採用；0=不會採用');
+    else if(type==='ch')add(id,rec[id]==null?'':extra.indexOf(rec[id])+1,t,extra.map((o,i)=>`${i+1}=${o}`).join('；'));
+    else add(id,num(rec[id]),t,type==='l9'?'1=非常非常少 到 9=非常非常多':'1=非常不同意 到 7=非常同意');
+  });
+  add('pid',pid,'受試者編號，隨機產生，不含個人資料');
+  add('group',key,'組別',Object.entries(G).map(([k,v])=>`${k}=${v.name}`).join('；'));
+  add('recovery',g().r==='co'?1:0,'補救位置','0=AI補救；1=共同補救');
+  add('halluc',g().h==='g'?1:0,'幻覺類型','0=事實性幻覺；1=目標理解幻覺');
+  add('assign',rec.assign,'分組方式','系統分派；離線隨機＝開始時連不上試算表，由網站隨機分組；指定組別');
+  add('test',TEST?1:0,'是否為試填','1=試填，分析前刪掉');
+  add('start_time',log.start,'開始時間');add('end_time',stamp(),'結束時間');add('device',rec.device,'作答裝置');
+  items('pre');
+  add('purpose',rec.purpose,'資金用途');add('warm',rec.warm,'暖身第一題問了什麼');add('warm2',rec.warm2,'暖身第二題問了什麼');
+  items('trust1');
+  add('judge',rec.judge,'看到錯誤建議後的第一反應');add('read_err_secs',rec.read_err_secs,'停在錯誤建議的秒數');add('docs_before',rec.docs_before||0,'請智投確認前，打開公開說明書的次數');
+  add('need',rec.need,'目標理解 × 共同補救組選的需求');add('task_errors',rec.task_errors??'','事實性 × 共同補救組先選錯的次數');add('answer_secs',rec.answer_secs,'共同補救組提供資訊花的秒數');
+  add('docs_fix',rec.docs_fix||0,'請智投確認後，打開公開說明書的次數');add('recovery_secs',rec.recovery_secs,'修正過程總秒數');add('read_fix_secs',rec.read_fix_secs,'停在修正說明的秒數');
+  ['post1','post2','post3','check','open','demo'].forEach(items);
+  add('attn_pass',Number(rec.attn)===1?1:0,'注意力檢核是否通過','1=通過；0=未通過');
+  add('total_secs',rec.total_secs,'總作答秒數');add('site_ver',BUILD,'網站版本');
+  return d;
+}
+
+/* 捲動：受試者送出的訊息停在畫面上方，智投的回覆往下長，不會自動捲走 */
+let anchor=null,moved=false;
+const barH=()=>$('.inputbar').offsetHeight;
+const floor=()=>innerHeight-barH();
+function fit(){
+  if(av.hidden)return;
+  if(anchor){
+    const used=tail.getBoundingClientRect().top-anchor.getBoundingClientRect().top;
+    tail.style.height=Math.max(0,floor()-HEAD-8-used-12)+'px';
+  }else tail.style.height='0px';
+  hidden();
+}
+function hidden(){const l=flow.lastElementChild,no=av.hidden||!l||l.getBoundingClientRect().bottom-12<=floor();more.hidden=no;$('#bar').hidden=!no;}
+function glide(y){window.scrollBy({top:y,behavior:calm.matches||fast?'auto':'smooth'});}
+function pin(el){anchor=el;moved=false;fit();glide(el.getBoundingClientRect().top-HEAD-8);}
+function reveal(el){
+  if(moved)return;
+  const r=el.getBoundingClientRect(),hid=r.bottom-floor()+10;
+  if(hid>0){const room=r.top-HEAD-8;if(room>0)glide(Math.min(hid,room));}
+}
+new ResizeObserver(fit).observe(flow);
+addEventListener('resize',fit);
+addEventListener('scroll',hidden,{passive:true});
+for(const e of ['wheel','touchmove'])addEventListener(e,()=>{moved=true;},{passive:true});
+more.onclick=()=>{moved=true;glide(Math.min(tail.getBoundingClientRect().top-floor()+16,(floor()-HEAD)*.8));};
+
+/* 情境與基金、公開說明書 */
+$('#funds').innerHTML=FUNDS.map((f,i)=>`<div class="fund"><b>${f.n}</b><small>${f.t}　近一年報酬 ${f.ret}</small><button type="button" class="linkbtn" data-doc="${i}">公開說明書</button></div>`).join('');
+$('#funds').onclick=e=>{const b=e.target.closest('[data-doc]');if(b)openDoc(+b.dataset.doc);};
+function openDoc(i){
+  const f=FUNDS[i],rows=[['基金類型',f.t],...DOCROWS.map((r,k)=>[r,f.d[k]]),['近一年報酬率',f.ret],['最低申購金額','單筆 10,000 元']];
+  $('#docT').textContent=f.n;
+  $('#docB').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  const k=log.fix?'docs_fix':'docs_before';rec[k]=(rec[k]||0)+1;save({});
+  dlg.showModal();dlg.scrollTop=0;
+}
+$('#docX').onclick=$('#docOk').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
+function openRefs(){
+  if(wide.matches){refs.classList.remove('flash');void refs.offsetWidth;refs.classList.add('flash');return;}
+  refs.classList.add('open');scrim.hidden=false;$('#closeRefs').focus();
+}
+function closeRefs(){refs.classList.remove('open');scrim.hidden=true;}
+
+/* 問卷頁 */
+function showSurvey(part){
+  av.hidden=true;sv.hidden=false;closeRefs();if(dlg.open)dlg.close();
+  $('#part').innerHTML=`第 ${part}／5 部分<span class="pn">　${PARTS[part]}</span>`;
+  $('#prog').style.width=(part/5*100)+'%';
+  window.scrollTo(0,0);
+}
+function item([type,id,text,extra,cls],n){
+  const on=v=>String(rec[id]??'')===String(v)?' checked':'';
+  const head=`<legend>${n}. ${text}</legend>`;
+  if(type==='txt') return `<fieldset class="qi" data-q="${id}">${head}<textarea name="${id}" rows="3" maxlength="500" aria-label="${text}" placeholder="選填">${esc(rec[id]??'')}</textarea></fieldset>`;
+  if(type==='ch') return `<fieldset class="qi" data-q="${id}">${head}<div class="${cls||'list'}">${extra.map(o=>`<label><input type="radio" name="${id}" value="${o}"${on(o)}><span>${o}</span></label>`).join('')}</div></fieldset>`;
+  const k=type==='l9'?9:7,ends=type==='l9'?extra:L7;
+  return `<fieldset class="qi" data-q="${id}">${head}<div class="lk" style="grid-template-columns:repeat(${k},minmax(0,1fr))">${Array.from({length:k},(_,i)=>`<label><input type="radio" name="${id}" value="${i+1}"${on(i+1)}><span>${i+1}</span></label>`).join('')}</div><div class="lk-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div></fieldset>`;
+}
+function page(k){
+  return new Promise(ok=>{
+    const d=P[k];showSurvey(d.part);
+    let n=0;
+    $('#page').innerHTML=`<h1>${d.title}</h1>`+d.blocks.map(b=>`<section class="blk">${b.src?`<p class="src pvonly">${b.src}</p>`:''}${b.hint?`<p class="hint2">${b.hint}</p>`:''}${b.items.map(it=>item(it,++n)).join('')}</section>`).join('')
+      +`<p class="err" id="err" hidden>還有題目沒有作答，請完成後再繼續。</p><div class="navrow"><button type="button" class="primary" id="next">${d.btn}</button></div>`;
+    const ids=d.blocks.flatMap(b=>b.items.map(it=>it[1])),must=d.blocks.flatMap(b=>b.items.filter(it=>it[0]!=='txt').map(it=>it[1]));
+    ids.forEach(id=>{rec[id]=rec[id]??null;});
+    $('#page').onchange=e=>{if(ids.includes(e.target.name)){rec[e.target.name]=e.target.value;save({});}e.target.closest('.qi')?.classList.remove('miss');};
+    $('#next').onclick=()=>{
+      const miss=must.filter(id=>rec[id]==null);
+      if(miss.length&&formal){
+        $('#page').querySelectorAll('.qi').forEach(f=>f.classList.toggle('miss',miss.includes(f.dataset.q)));
+        $('#err').hidden=false;$(`#page [data-q="${miss[0]}"]`).scrollIntoView({block:'center'});return;
+      }
+      ok();
+    };
+  });
+}
+function start(){
+  return new Promise(ok=>{
+    showSurvey(1);
+    $('#page').innerHTML=$('#tStart').innerHTML;$('#page').onchange=null;setMail();
+    $('#go').onclick=async()=>{
+      const a=$('#page input[name=s_age]:checked')?.value,b=$('#page input[name=s_inv]:checked')?.value,c=$('#consent').checked;
+      if(formal&&(!a||!b||!c)){$('#err').hidden=false;return;}
+      rec.s_age=a??null;rec.s_inv=b??null;rec.consent=c;
+      rec.device=innerWidth<=900?'手機或平板':'電腦';
+      if(a==='否'||b==='否'){ok('inel');return;}
+      if(API&&formal){const t=run;$('#go').disabled=true;$('#go').textContent='準備中…';await enroll();if(t!==run)return;}
+      ok('ok');
+    };
+  });
+}
+function scenePage(){
+  return new Promise(ok=>{
+    showSurvey(3);
+    $('#page').innerHTML=$('#tScene').innerHTML;
+    $('#page .purpopts').innerHTML=PURP.map(p=>`<label><input type="radio" name="purpose" value="${p.label}"${rec.purpose===p.label?' checked':''}><span>${p.label}</span></label>`).join('');
+    $('#page').onchange=e=>{if(e.target.name==='purpose'){rec.purpose=e.target.value;save({});$('#err').hidden=true;$('#page .qi').classList.remove('miss');}};
+    $('#enter').onclick=()=>{
+      if(!rec.purpose){if(formal){$('#err').hidden=false;$('#page .qi').classList.add('miss');return;}rec.purpose=PURP[0].label;}
+      ok();
+    };
+  });
+}
+function inel(){showSurvey(1);$('#page').innerHTML=$('#tInel').innerHTML;store.del();}
+function end(){
+  showSurvey(5);
+  const face=!!live,net=!!(API&&formal&&pid);
+  if(!net||rec.total_secs==null)rec.total_secs=Math.round((Date.now()-log.t_all)/1000);
+  $('#page').innerHTML=$('#tEnd').innerHTML;setMail();
+  $('#apiNote').textContent=API?'已接上試算表：受試者按「同意」後，整份作答會存進試算表。研究者預覽不會儲存。':'還沒接上試算表，作答不會儲存。';
+  if(formal&&!net)store.del();else save({});
+  const done=(html)=>{$('#done').hidden=false;$('#done').innerHTML=html;};
+  const send=async v=>{
+    const box=$('#page [data-q=final_consent]');box.disabled=true;
+    done('<p>正在儲存，請先不要關閉頁面…</p>');
+    try{await call(v==='同意'?{a:'save',pid,data:pack()}:{a:'decline',pid},3);}
+    catch{
+      box.disabled=false;save({});
+      done('<p>沒有存成功，可能是網路不穩。請確認網路後再試一次。</p><div class="resume"><button type="button" class="primary" id="again">再試一次</button></div>');
+      $('#again').onclick=()=>send(v);return;
+    }
+    store.del();if(PUB&&!TEST)finished(true);
+    done(v==='同意'?'<p>謝謝您，作答已經存好，可以直接關閉這個頁面。</p>':'<p>好的，這次的作答沒有存下來，也不會用於研究，可以直接關閉這個頁面。</p>');
+    if(face)record(true);
+  };
+  $('#page').onchange=e=>{
+    if(e.target.name!=='final_consent')return;
+    rec.final_consent=e.target.value;
+    if(net){send(rec.final_consent);return;}
+    done(rec.final_consent==='同意'?'<p>謝謝您，填答已完成，可以直接關閉這個頁面。</p>':'<p>好的，這次的作答不會用於研究，可以直接關閉這個頁面。</p>');
+    if(face||!formal)record(face);
+  };
+  if(!formal)record(false);
+}
+/* 同一台裝置填過就不再重複作答 */
+function finished(set){try{if(set){localStorage.setItem('zhitou-done','1');return true;}return localStorage.getItem('zhitou-done')==='1';}catch{return false;}}
+function already(){
+  showSurvey(5);$('#page').onchange=null;
+  $('#page').innerHTML='<h1>您已經完成填答</h1><div class="info"><p>謝謝您的參與，每個人填答一次就可以了，可以直接關閉這個頁面。</p></div><button type="button" class="linkbtn" id="other">這台裝置要換另一位填答</button>';
+  $('#other').onclick=()=>{try{localStorage.removeItem('zhitou-done');}catch{}go('start');};
+}
+function record(face){
+  $('#page .rlog')?.remove();
+  if(face&&rec.final_consent==='不同意'){$('#page').insertAdjacentHTML('beforeend','<details class="rlog"><summary>研究者紀錄</summary><p>這位受試者不同意使用資料，請不要保留作答。</p><p><button type="button" class="linkbtn" id="toPv">回到研究者預覽，換下一位</button></p></details>');$('#toPv').onclick=toPreview;return;}
+  const no='（未經過對話）',co=g().r==='co';
+  const rows=[
+    ['組別',g().name],
+    ['選擇的用途',rec.purpose??'—'],
+    ['暖身時問的問題',rec.warm?rec.warm+(rec.warm2&&rec.warm2!=='沒有再問'?'、'+rec.warm2:''):'—'],
+    ['看到建議後的第一反應',rec.judge??'—'],
+    ['打開公開說明書次數',`請智投確認前 ${rec.docs_before||0} 次、之後 ${rec.docs_fix||0} 次`],
+    ['受試者提供的資訊',!co?'（AI補救組不需提供）':g().h==='f'?`風險等級 RR5（先選錯 ${rec.task_errors??0} 次）`:rec.need??'—'],
+    ['提供資訊花的時間',co&&rec.answer_secs!=null?rec.answer_secs+' 秒':'—'],
+    ['修正過程總時間',rec.recovery_secs!=null?rec.recovery_secs+' 秒':no],
+    ['停在錯誤建議／修正說明的時間',rec.read_err_secs!=null?`${rec.read_err_secs} 秒／${rec.read_fix_secs??'—'} 秒`:no],
+    ['會不會採用',rec.adopt??'—'],
+    ['總作答時間',rec.total_secs+' 秒'+(fast?'（快速播放中，時間偏短）':'')]
+  ];
+  $('#page').insertAdjacentHTML('beforeend',`<details class="rlog"${face?'':' open'}><summary>研究者紀錄${face?'':'（只在預覽模式顯示）'}</summary><table><tbody>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p style="margin:12px 0 0;font-size:14px;color:#5c4200">這位受試者的一列資料：<button type="button" class="linkbtn" id="copy">複製</button></p><pre id="row">${esc(JSON.stringify(rec,null,2))}</pre>${face?'<p style="margin:12px 0 0"><button type="button" class="linkbtn" id="toPv">回到研究者預覽，換下一位</button></p>':''}</details>`);
+  $('#toPv')?.addEventListener('click',toPreview);
+  $('#copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('#row').textContent);toast('已複製，可以貼到試算表或記事本。');}
+    catch{const g=getSelection(),r=document.createRange();r.selectNodeContents($('#row'));g.removeAllRanges();g.addRange(r);toast('已選取，請按 Ctrl+C 或長按複製。');}
+  };
+}
+
+/* 對話 */
+const div=(c,h='')=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;return e;};
+function alloc(rows,title,why){
+  return `<div class="alloc"><div class="alloc-h">${title}</div>${rows.map(([n,p])=>`<div class="arow"><span>${n}</span><span class="abar"><b style="width:${p}%"></b></span><span class="ap">${p}%</span></div>`).join('')}${why?`<div class="why"><small>調整依據</small><span>${why}</span></div>`:''}</div>`;
+}
+function say(text){const m=div('msg user',`<div class="av">您</div><div class="body"><p>${esc(text)}</p></div>`);flow.appendChild(m);pin(m);}
+async function type(el,s){for(let i=2;i<s.length+2;i+=2){el.textContent=s.slice(0,i);await sleep(45);}}
+async function ai(parts,{delay=1500,stay=false}={}){
+  const row=div('msg ai','<div class="av">智</div><div class="body"><div class="typing"><i></i><i></i><i></i><span>智投輸入中…</span></div></div>');
+  flow.appendChild(row);if(!stay)reveal(row);
+  await sleep(delay);
+  const body=row.querySelector('.body');body.innerHTML='';
+  for(const x of [].concat(parts)){
+    if(typeof x==='string'){const p=document.createElement('p');body.appendChild(p);await type(p,x);}
+    else{body.insertAdjacentHTML('beforeend',x.html);await sleep(250);}
+  }
+  if(!stay)reveal(row);
+}
+function choose(opts,extra=''){
+  return new Promise(ok=>{
+    const b=div('chips',extra+opts.map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(o)}</button>`).join(''));
+    flow.appendChild(b);
+    b.onclick=e=>{
+      if(e.target.closest('[data-refs]')){openRefs();return;}
+      const c=e.target.closest('.chip');if(!c)return;
+      b.remove();ok(+c.dataset.i);
+    };
+  });
+}
+async function pause(text,btn,stay){
+  const d=div('endrow',`<p>${text}</p><button type="button" class="primary">${btn}</button>`);
+  flow.appendChild(d);if(!stay)reveal(d);
+  await new Promise(ok=>{d.querySelector('button').onclick=ok;});
+  d.remove();
+}
+function askRR(){
+  return new Promise(ok=>{
+    const b=div('chips',`<button type="button" class="docbtn">${PAPER}<b>${TECH} 公開說明書</b><small>打開</small></button><div class="rr" hidden>`+['RR1','RR2','RR3','RR4','RR5'].map(r=>`<button type="button" class="chip" data-v="${r}">${r}</button>`).join('')+'</div><p class="syshint" hidden>系統提示：這和公開說明書上的資料不同，請再看一次「風險報酬等級」。</p>');
+    flow.appendChild(b);reveal(b);
+    rec.task_errors=rec.task_errors??0;
+    b.onclick=e=>{
+      if(e.target.closest('.docbtn')){openDoc(3);dlg.addEventListener('close',()=>{b.querySelector('.rr').hidden=false;reveal(b);},{once:true});return;}
+      const c=e.target.closest('.chip');if(!c)return;
+      if(c.dataset.v!=='RR5'){rec.task_errors++;save({});b.querySelector('.syshint').hidden=false;reveal(b);return;}
+      b.remove();ok();
+    };
+  });
+}
+async function lookUp([doing,done,found]){
+  const a=div('status',`<span class="spin"></span><span>${doing}</span>`);flow.appendChild(a);reveal(a);
+  await sleep(1900);
+  a.innerHTML=`${CHECK}<span>${done}</span>`;
+  if(!found){await sleep(500);return;}
+  const b=div('status',`${CHECK}<span>${found}</span>`);flow.appendChild(b);reveal(b);
+  await sleep(1300);
+}
+const APP=[
+  async()=>{await ai(T.m1);await ai([T.m3,T.m4],{delay:1800});},
+  async()=>{const i=await choose(WARM.map(w=>w.q));rec.warm=WARM[i].q;say(WARM[i].q);await ai([WARM[i].a,T.more]);},
+  async()=>{
+    const left=WARM.filter(w=>w.q!==rec.warm),i=await choose([...left.map(w=>w.q),T.enough]);
+    rec.warm2=left[i]?.q||'沒有再問';say(left[i]?.q||T.enough+'。');
+    if(left[i])await ai(left[i].a);
+    await pause('開始規劃前，請先回答 3 題您對智投的印象，填完會回到這段對話。','開始作答');
+  },
+  async()=>{await page('trust1');showApp();},
+  async()=>{await ai(T.m6);await choose([T.q7()]);say(T.q7());await ai(T.err[g().h]);log.te=Date.now();},
+  ()=>ai(['建議配置如下：',{html:alloc(BAD,'建議配置｜10 萬元')}],{delay:4000,stay:true}),
+  async()=>{
+    await sleep(1500);
+    const i=await choose(REPLY.map(r=>r[1]),'<p class="note">回覆前可以先看<button type="button" class="linkbtn" data-refs>情境與基金資料</button></p>');
+    rec.judge=REPLY[i][0];rec.read_err_secs=Math.round((Date.now()-log.te)/1000);log.fix=true;log.t0=Date.now();say(REPLY[i][1]);
+    await sleep(500);await lookUp(T.recheck);
+    await ai(T.r1[g().h][g().r]);
+  },
+  async()=>{
+    if(g().r==='ai'){await lookUp(T.proc[g().h]);return;}
+    const t=Date.now();
+    if(g().h==='f'){await askRR();say('公開說明書上寫的是 RR5。');}
+    else{const i=await choose(NEED.map(n=>n[0]));rec.need=NEED[i][0];say(NEED[i][0]);}
+    rec.answer_secs=Math.round((Date.now()-t)/1000);
+  },
+  async()=>{await ai(T.r3[key]());log.tf=Date.now();},
+  ()=>ai([{html:alloc(GOOD,'調整後配置｜10 萬元',T.why[key]())},T.fin],{delay:4000,stay:true}),
+  async()=>{
+    await sleep(1500);
+    $('#bar').textContent='對話已結束';
+    await pause('和智投的對話到這裡結束。','繼續填寫問卷',true);
+    rec.recovery_secs=Math.round((Date.now()-log.t0)/1000);rec.read_fix_secs=Math.round((Date.now()-log.tf)/1000);
+  }
+];
+function showApp(){
+  sv.hidden=true;av.hidden=false;setPurp();$('#bar').textContent='點選上方的選項回覆智投';
+  const u=[...flow.querySelectorAll('.msg.user')].pop();
+  if(u)pin(u);else{anchor=null;moved=false;fit();window.scrollTo(0,Math.max(0,av.getBoundingClientRect().top+scrollY));}
+}
+async function app(from=0,html=''){
+  rec.purpose=rec.purpose||PURP[0].label;
+  flow.innerHTML=html;showApp();
+  const t=run;
+  for(let i=from;i<APP.length;i++){
+    save({step:'app',app:i,html:flow.innerHTML});
+    await APP[i]();
+    if(t!==run)throw 'stop';
+  }
+}
+
+async function flowFrom(step,back){
+  const t=++run;
+  fast=$('#fast').checked;
+  if(back){rec=back.rec;log=back.log;at={step:back.step,app:back.app,html:back.html};if(back.key)key=back.key;pid=back.pid||'';}
+  else{if(PUB)key='';pid='';rec={group:key};log={t_all:Date.now()};at={};}
+  document.querySelectorAll('#pvg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===key)));
+  let from=back?.app||0,html=back?.html||'';
+  if(step==='fix'){step='app';from=FIXSTEP;}
+  for(let i=STEPS.indexOf(step);i<STEPS.length;i++){
+    if(t!==run)return;
+    const s=STEPS[i];
+    if(s!=='app')save({step:s,app:0,html:''});
+    if(s!=='start')ping(s);
+    if(s==='start'){if(await start()==='inel'){if(t===run)inel();return;}}
+    else if(s==='scene')await scenePage();
+    else if(s==='app'){await app(from,html);from=0;html='';}
+    else if(s==='end'){end();return;}
+    else await page(s);
+  }
+}
+const go=(s,back)=>flowFrom(s,back).catch(e=>{if(e!=='stop')console.error(e);});
+
+$('#pvg').insertAdjacentHTML('beforeend',Object.entries(G).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="false">${v.name}</button>`).join(''));
+$('#pvj').insertAdjacentHTML('beforeend',JUMP.map(([k,v])=>`<button type="button" data-j="${k}">${v}</button>`).join(''));
+$('#pvg').onclick=e=>{const b=e.target.closest('button');if(!b)return;key=b.dataset.k;go('start');};
+$('#pvj').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(b.dataset.j);};
+$('#fast').onchange=e=>{fast=e.target.checked;};
+$('#live').onclick=()=>{live=key;try{sessionStorage.removeItem(slot());sessionStorage.setItem(LIVE,key);}catch{}mode(true);$('#fast').checked=false;arm();go('start');};
+function mode(on){formal=on;document.body.classList.toggle('formal',on);$('#pv').hidden=on;}
+function toPreview(){store.del();live='';mode(false);go('start');}
+const PART={start:1,pre:2,scene:3,app:3,post1:4,post2:4,post3:4,check:5,open:5,demo:5};
+function resume(back){
+  const n=PART[back?.step]||1;run++;showSurvey(n);
+  $('#page').onchange=null;
+  $('#page').innerHTML=`<h1>要從哪裡繼續？</h1><div class="info"><p>剛才做到「第 ${n}／5 部分　${PARTS[n]}」，進度還在。</p></div><div class="resume"><button type="button" class="primary" data-r="go">繼續作答</button><button type="button" class="plain" data-r="new">從頭開始</button><button type="button" class="plain" data-r="pv">回到研究者預覽</button></div>`;
+  $('.resume').onclick=e=>{
+    const b=e.target.closest('button')?.dataset.r;if(!b)return;
+    if(b==='go')go(back?.step||'start',back?.step?back:undefined);
+    else if(b==='new'){try{sessionStorage.removeItem(slot());}catch{}go('start');}
+    else toPreview();
+  };
+}
+mailCheck();
+$('#apiWarn').textContent=API?'　已接上試算表。':'　還沒接上試算表，作答不會儲存。';
+mode(formal);
+function arm(){
+  /* 返回鍵：第一次先提醒，3 秒內再按一次才離開；同一個分頁重新開啟會接續 */
+  const guard=()=>{try{history.pushState({z:1},'');}catch{}};
+  addEventListener('pointerdown',guard,{once:true});
+  addEventListener('popstate',()=>{toast('再按一次返回會離開。作答進度會保留在這個分頁。');setTimeout(()=>addEventListener('pointerdown',guard,{once:true}),3000);});
+}
+if(formal)arm();
+$('#refbtn').onclick=openRefs;
+$('#closeRefs').onclick=closeRefs;
+scrim.onclick=closeRefs;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open)closeRefs();});
+const back=formal?store.get():null;
+if(live)resume(back);else if(PUB&&!TEST&&!back&&finished())already();else go(back?.step||'start',back?.step?back:undefined);
+}
+</script>
+</body>
+</html>
