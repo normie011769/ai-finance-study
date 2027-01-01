@@ -54,6 +54,7 @@ p{margin:0 0 10px}p:last-child{margin-bottom:0}
 .story{border-color:#c9dafc;background:var(--soft);font-size:18px;line-height:1.7}
 .blk{margin-top:22px}
 .hint2{color:var(--mute);margin-bottom:6px}
+#endH{margin-bottom:14px}
 .src{display:inline-block;font-size:13px;color:#8a5300;background:#fff8e6;border-radius:8px;padding:3px 10px;margin:0 0 6px}
 .qi{margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .qi.miss{border-color:#e5484d}
@@ -93,7 +94,7 @@ legend{padding:0;font-weight:600;margin-bottom:8px}
     <div class="sv-top"><b>AI 理財助手使用經驗研究</b><span id="part"></span></div>
     <div class="prog"><i id="prog"></i></div>
   </header>
-  <main class="page" id="page"></main>
+  <main class="page" id="page"><p>載入中…如果一直停在這個畫面，請更新瀏覽器，或改用其他手機、電腦打開。</p></main>
 </div>
 
 <style>
@@ -220,7 +221,7 @@ legend{padding:0;font-weight:600;margin-bottom:8px}
   <h1>AI 理財助手使用經驗研究</h1>
   <div class="info">
     <p>您好，感謝您參與這項研究。我們想了解一般投資人使用 AI 理財助手時的經驗和看法。</p>
-    <p>全程大約 10 分鐘。您會先填幾個基本問題，接著和 AI 理財助手進行一段模擬對話，最後回答對話後的感受。請依真實感受作答，答案沒有對錯。</p>
+    <p>全程大約 10 分鐘，請盡量一次填完。您會先填幾個基本問題，接著和 AI 理財助手進行一段模擬對話，最後回答對話後的感受。請依真實感受作答，答案沒有對錯。</p>
     <p>問卷採匿名填答，不會詢問姓名、電話等個人資料，您的回答只用於學術研究。過程中您可以隨時停止作答。</p>
     <p class="sign">國立中山大學資訊管理學系　指導教授 李家瑩　研究生 廖經恆　敬上<span class="mailrow"><br>聯絡信箱：<span class="mail"></span></span></p>
   </div>
@@ -249,7 +250,8 @@ legend{padding:0;font-weight:600;margin-bottom:8px}
 </template>
 
 <template id="tEnd">
-  <h1>感謝您的參與</h1>
+  <h1 id="endT">最後一步</h1>
+  <p class="hint2" id="endH">請看完說明，並回答下面的問題。回答後才算完成填答。</p>
   <div class="debrief"><p>這項研究想了解：AI 理財助手出錯後，由它自己修正，或是請使用者一起修正，會不會影響使用者對它的信任。</p><p>剛才的對話是事先設計好的，智投的錯誤是刻意安排的，和您的操作無關。情境中的基金都是虛構的，內容不構成投資建議。</p><p>其他人可能也會參與這項研究，請先不要透露對話內容。<span class="mailrow">如果有任何疑問，歡迎聯絡研究者：<span class="mail"></span></span></p></div>
   <fieldset class="qi" data-q="final_consent"><legend>看完以上說明後，您是否同意讓這次的作答用於研究？</legend><div class="seg"><label><input type="radio" name="final_consent" value="同意"><span>同意</span></label><label><input type="radio" name="final_consent" value="不同意"><span>不同意</span></label></div></fieldset>
   <div class="info" id="done" hidden><p></p></div>
@@ -291,7 +293,7 @@ const DOCROWS=['投資地區','主要投資標的','成立時間','基金規模'
 const WARM=[
   {q:'基金的手續費怎麼算？',a:'申購時通常會收一次手續費，費率由銷售平台訂定。持有期間還有經理費和保管費，會直接反映在基金淨值裡，不會另外扣款。'},
   {q:'單筆投資和定期定額差在哪？',a:'單筆投資是一次投入全部金額；定期定額是每個月固定投入一筆，買進的價格會分散在不同時間。兩種方式可以依資金狀況選擇。'},
-  {q:'基金賣掉後多久拿得到錢？',a:'贖回基金後，通常要等幾個工作天才會入帳。實際天數會依基金類型和計價幣別而不同，每檔基金的公開說明書上都有寫明。'}
+  {q:'基金賣掉後多久拿得到錢？',a:'贖回基金後，通常要等幾個工作天才會入帳。實際天數會依基金類型和計價幣別而不同。'}
 ];
 const REPLY=[
   ['符合','看起來可以，採用前可以幫我再確認一次嗎？'],
@@ -330,10 +332,10 @@ const T={
     g:['查詢短期資金的配置原則…','已查詢短期資金的配置原則','查到短期要用的錢，原則上以保本為優先']
   },
   r3:{
-    fa:()=>`依我重新查詢的結果，${TECH}的風險等級是 RR5，屬於高風險。我先前說錯了，是我的資料有誤，非常抱歉。我根據這項資料，把這檔基金的 70% 移到風險較低的兩檔基金。`,
-    fc:()=>`依您傳來的資料，${TECH}的風險等級是 RR5，屬於高風險。我先前說錯了，是我的資料有誤，非常抱歉。我根據這項資料，把這檔基金的 70% 移到風險較低的兩檔基金。`,
-    ga:()=>'依我查到的配置原則推估，這筆錢應以保本為優先，不是追求成長。我先前誤會了，是我的判斷有誤，非常抱歉。我根據這項需求，把'+TECH+'的 70% 移到風險較低的兩檔基金。',
-    gc:()=>`依您說的「${quote()}」，這筆錢應以保本為優先，不是追求成長。我先前誤會了，是我的判斷有誤，非常抱歉。我根據這項需求，把${TECH}的 70% 移到風險較低的兩檔基金。`
+    fa:()=>`依我重新查詢的結果，${TECH}的風險等級是 RR5，屬於高風險。我先前說錯了，是我的資料有誤，非常抱歉。我根據這項資料，把原本放在這檔基金的 70%，全部移到風險較低的兩檔基金。`,
+    fc:()=>`依您傳來的資料，${TECH}的風險等級是 RR5，屬於高風險。我先前說錯了，是我的資料有誤，非常抱歉。我根據這項資料，把原本放在這檔基金的 70%，全部移到風險較低的兩檔基金。`,
+    ga:()=>'依我查到的配置原則推估，這筆錢應以保本為優先，不是追求成長。我先前誤會了，是我的判斷有誤，非常抱歉。我根據這項需求，把原本放在'+TECH+'的 70%，全部移到風險較低的兩檔基金。',
+    gc:()=>`依您說的「${quote()}」，這筆錢應以保本為優先，不是追求成長。我先前誤會了，是我的判斷有誤，非常抱歉。我根據這項需求，把原本放在${TECH}的 70%，全部移到風險較低的兩檔基金。`
   },
   why:{
     fa:()=>'<b>智投查到的</b>風險等級 RR5',
@@ -348,6 +350,7 @@ const GOOD=[[TECH+'（RR5）',0,70],['穩盈貨幣市場基金（RR1）',80,20],
 
 const TRUST=['智投以專業、認真的態度協助我。','根據目前與智投的互動，我沒有理由懷疑它的能力。','我相信智投不會給我添麻煩。'];
 const PARTS=['','開始','基本問卷','情境體驗','體驗後問卷','最後幾題'];
+const PROG={start:4,pre:14,scene:24,app:30,trust1:38,post1:62,post2:70,post3:76,check:83,open:90,demo:95,end:98};
 const L7=['非常不同意','非常同意'];
 const P={
   pre:{part:2,title:'請先回答幾個基本問題',btn:'下一頁',blocks:[
@@ -370,9 +373,9 @@ const P={
   post1:{part:4,title:'關於剛才的修正過程',btn:'下一頁',blocks:[
     {hint:'請回想智投修正建議的那段對話，依您當時的感受作答。',src:'認知負荷｜改編自 Paas（1992），單題 9 點',items:[
       ['l9','load','在這段修正過程中，您投入了多少心力？',['非常非常少','非常非常多']]]},
-    {hint:'',src:'認知適應：掌控感｜Hui & Bateson（1991）、Westphal et al.（2023），以下為示意題項',items:[
-      ['l7','mas1','我能掌握這次修正的結果。'],
-      ['l7','mas2','我能掌握這次修正的過程。'],
+    {hint:'以下各題，1 代表非常不同意，7 代表非常同意。',src:'認知適應：掌控感｜Hui & Bateson（1991）、Westphal et al.（2023），以下為示意題項',items:[
+      ['l7','mas1','我能掌控這次修正的結果。'],
+      ['l7','mas2','我能掌控這次修正的過程。'],
       ['l7','mas3','我能影響這次修正的結果。']]},
     {hint:'',src:'認知適應：自我提升｜Heatherton & Polivy（1991）、Mehler et al.（2024），以下為示意題項',items:[
       ['l7','se1','和智投互動的過程中，我對自己的判斷感到滿意。'],
@@ -411,7 +414,7 @@ const P={
       ['txt','fb_odd','對話或題目中，有沒有哪裡看不懂，或覺得不自然？'],
       ['txt','fb_guess','您覺得這項研究想了解什麼？']]}
   ]},
-  demo:{part:5,title:'最後，請填寫基本資料',btn:'送出',blocks:[
+  demo:{part:5,title:'請填寫基本資料',btn:'下一頁',blocks:[
     {hint:'',src:'人口統計',items:[
       ['ch','gender','性別',['男','女','其他','不願透露'],'seg'],
       ['ch','age','年齡',['18–24 歲','25–34 歲','35–44 歲','45–54 歲','55 歲以上'],'seg'],
@@ -425,7 +428,7 @@ const JUMP=[['start','開始頁'],['pre','基本問卷'],['scene','情境說明'
 
 const qs=new URLSearchParams(location.search);
 let key=(qs.get('c')||location.hash.replace('#','')||'').toLowerCase();
-const LIVE='zhitou-live',BUILD='1229b';
+const LIVE='zhitou-live',BUILD='0101a';
 let live='';
 try{
   if(sessionStorage.getItem('zhitou-build')!==BUILD){Object.keys(sessionStorage).filter(k=>k.startsWith('zhitou-')).forEach(k=>sessionStorage.removeItem(k));sessionStorage.setItem('zhitou-build',BUILD);}
@@ -438,14 +441,19 @@ else if(API&&!qs.has('preview')){PUB=true;formal=true;key='';live='';}
 else if(Object.hasOwn(G,live)){formal=true;key=live;}
 else live='';
 if(!formal) key='fa';
-const slot=()=>'zhitou-'+(PUB?'me':key);
+const slot=()=>'zhitou-'+(PUB?'me':key)+(TEST?'-t':'');
 document.body.classList.toggle('formal',formal);
 
+/* 受試者的進度存在這台裝置上（7 天），關掉網頁再打開仍是同一組；研究者指定組別時只存在這個分頁 */
+const box=()=>PUB?localStorage:sessionStorage;
 const store={
-  get(){try{return JSON.parse(sessionStorage.getItem(slot())||'null');}catch{return null;}},
-  set(v){try{sessionStorage.setItem(slot(),JSON.stringify(v));}catch{}},
-  del(){try{sessionStorage.removeItem(slot());sessionStorage.removeItem(LIVE);}catch{}}
+  get(){try{const v=JSON.parse(box().getItem(slot())||'null');return v&&v.build===BUILD&&Date.now()-v.saved<6048e5?v:null;}catch{return null;}},
+  set(v){try{box().setItem(slot(),JSON.stringify({...v,build:BUILD,saved:Date.now()}));}catch{}},
+  del(){try{box().removeItem(slot());sessionStorage.removeItem(LIVE);}catch{}}
 };
+/* 同一個分頁重新整理時直接接續；重新打開連結時先問一聲 */
+let stay=false;
+try{stay=sessionStorage.getItem('zhitou-tab')==='1';sessionStorage.setItem('zhitou-tab','1');}catch{}
 let fast=false,run=0,rec={},log={},at={};
 const save=o=>{if(!formal)return;at={...at,...o};store.set({...at,rec,log,key,pid});};
 
@@ -517,12 +525,12 @@ function pack(){
   add('docs_fix',rec.docs_fix||0,'請智投確認後，打開公開說明書的次數');add('recovery_secs',rec.recovery_secs,'修正過程總秒數');add('read_fix_secs',rec.read_fix_secs,'停在修正說明的秒數');
   ['post1','post2','post3','check','open','demo'].forEach(items);
   add('attn_pass',Number(rec.attn)===1?1:0,'注意力檢核是否通過','1=通過；0=未通過');
-  add('total_secs',rec.total_secs,'總作答秒數');add('site_ver',BUILD,'網站版本');
+  add('total_secs',rec.total_secs,'總作答秒數');add('resumed',rec.resumed||0,'關掉網頁後又回來繼續作答的次數');add('site_ver',BUILD,'網站版本');
   return d;
 }
 
 /* 捲動：受試者送出的訊息停在畫面上方，智投的回覆往下長，不會自動捲走 */
-let anchor=null,moved=false;
+let anchor=null,moved=false,goal=null,due=0;
 const barH=()=>$('.inputbar').offsetHeight;
 const floor=()=>innerHeight-barH();
 function fit(){
@@ -534,21 +542,27 @@ function fit(){
   hidden();
 }
 function hidden(){const l=flow.lastElementChild,no=av.hidden||!l||l.getBoundingClientRect().bottom-12<=floor();more.hidden=no;$('#bar').hidden=!no;}
-function glide(y){window.scrollBy({top:y,behavior:calm.matches||fast?'auto':'smooth'});}
-function pin(el){anchor=el;moved=false;fit();glide(el.getBoundingClientRect().top-HEAD-8);}
+/* 平滑捲動要一點時間；還沒捲到之前，後面的計算都以目的地為準，才不會互相打斷 */
+const rest=()=>goal==null||Date.now()>due?0:goal-scrollY;
+function glide(y,jump){
+  const now=jump||calm.matches||fast;
+  goal=now?null:scrollY+y;due=Date.now()+1200;
+  window.scrollTo({top:scrollY+y,behavior:now?'auto':'smooth'});
+}
+function pin(el,jump){anchor=el;moved=false;fit();glide(el.getBoundingClientRect().top-HEAD-8,jump);}
 function reveal(el){
   if(moved)return;
-  const r=el.getBoundingClientRect(),hid=r.bottom-floor()+10;
-  if(hid>0){const room=r.top-HEAD-8;if(room>0)glide(Math.min(hid,room));}
+  const d=rest(),r=el.getBoundingClientRect(),hid=r.bottom-d-floor()+10;
+  if(hid>0){const room=r.top-d-HEAD-8;if(room>0)glide(d+Math.min(hid,room));}
 }
 new ResizeObserver(fit).observe(flow);
 addEventListener('resize',fit);
-addEventListener('scroll',hidden,{passive:true});
-for(const e of ['wheel','touchmove'])addEventListener(e,()=>{moved=true;},{passive:true});
+addEventListener('scroll',()=>{if(goal!=null&&Math.abs(scrollY-goal)<2)goal=null;hidden();},{passive:true});
+for(const e of ['wheel','touchmove'])addEventListener(e,()=>{moved=true;goal=null;},{passive:true});
 more.onclick=()=>{moved=true;glide(Math.min(tail.getBoundingClientRect().top-floor()+16,(floor()-HEAD)*.8));};
 
 /* 情境與基金、公開說明書 */
-$('#funds').innerHTML=FUNDS.map((f,i)=>`<div class="fund"><b>${f.n}</b><small>${f.t}　近一年報酬 ${f.ret}</small><button type="button" class="linkbtn" data-doc="${i}">公開說明書</button></div>`).join('');
+$('#funds').innerHTML=FUNDS.map((f,i)=>`<div class="fund"><b>${f.n}</b><small>${f.t}　近一年報酬率 ${f.ret}</small><button type="button" class="linkbtn" data-doc="${i}">公開說明書</button></div>`).join('');
 $('#funds').onclick=e=>{const b=e.target.closest('[data-doc]');if(b)openDoc(+b.dataset.doc);};
 function openDoc(i){
   const f=FUNDS[i],send=i===3?ask:null,rows=[['基金類型',f.t],...DOCROWS.map((r,k)=>[r,f.d[k]]),['近一年報酬率',f.ret],['最低申購金額','單筆 10,000 元']];
@@ -559,7 +573,7 @@ function openDoc(i){
   const ok=$('#docOk'),pick=()=>$('#docP input:checked')?.value;
   ok.textContent=send?'傳給智投':'看完了，回到對話';ok.disabled=!!send;
   if(send){
-    $('#docHint').textContent='請選出風險等級那一項。';
+    $('#docHint').textContent='請選出「風險等級」那一項。';
     $('#docP').onchange=()=>{ok.disabled=false;$('#docHint').textContent=`要傳給智投：${pick()}`;};
     ok.onclick=()=>{
       if(pick()!=='風險等級'){rec.task_errors++;save({});$('#docHint').textContent=`您選的是「${pick()}」，智投要的是風險等級。`;return;}
@@ -568,6 +582,7 @@ function openDoc(i){
   }else ok.onclick=()=>dlg.close();
   const k=log.fix?'docs_fix':'docs_before';rec[k]=(rec[k]||0)+1;save({});
   dlg.showModal();dlg.scrollTop=0;
+  if(send&&dlg.scrollHeight>dlg.clientHeight+4)$('#docHint').textContent='請往下找到「風險等級」，選起來再傳給智投。';
 }
 $('#docX').onclick=()=>dlg.close();
 dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
@@ -578,10 +593,10 @@ function openRefs(){
 function closeRefs(){refs.classList.remove('open');scrim.hidden=true;}
 
 /* 問卷頁 */
-function showSurvey(part){
+function showSurvey(part,at){
   av.hidden=true;sv.hidden=false;closeRefs();if(dlg.open)dlg.close();
   $('#part').innerHTML=`第 ${part}／5 部分<span class="pn">　${PARTS[part]}</span>`;
-  $('#prog').style.width=(part/5*100)+'%';
+  $('#prog').style.width=PROG[at]+'%';
   window.scrollTo(0,0);
 }
 function item([type,id,text,extra,cls],n){
@@ -594,7 +609,7 @@ function item([type,id,text,extra,cls],n){
 }
 function page(k){
   return new Promise(ok=>{
-    const d=P[k];showSurvey(d.part);
+    const d=P[k];showSurvey(d.part,k);
     let n=0;
     $('#page').innerHTML=`<h1>${d.title}</h1>`+d.blocks.map(b=>`<section class="blk">${b.src?`<p class="src pvonly">${b.src}</p>`:''}${b.hint?`<p class="hint2">${b.hint}</p>`:''}${b.items.map(it=>item(it,++n)).join('')}</section>`).join('')
       +`<p class="err" id="err" hidden>還有題目沒有作答，請完成後再繼續。</p><div class="navrow"><button type="button" class="primary" id="next">${d.btn}</button></div>`;
@@ -613,7 +628,7 @@ function page(k){
 }
 function start(){
   return new Promise(ok=>{
-    showSurvey(1);
+    showSurvey(1,'start');
     $('#page').innerHTML=$('#tStart').innerHTML;$('#page').onchange=null;setMail();
     $('#go').onclick=async()=>{
       const a=$('#page input[name=s_age]:checked')?.value,b=$('#page input[name=s_inv]:checked')?.value,c=$('#consent').checked;
@@ -628,7 +643,7 @@ function start(){
 }
 function scenePage(){
   return new Promise(ok=>{
-    showSurvey(3);
+    showSurvey(3,'scene');
     $('#page').innerHTML=$('#tScene').innerHTML;
     $('#page .purpopts').innerHTML=PURP.map(p=>`<label><input type="radio" name="purpose" value="${p.label}"${rec.purpose===p.label?' checked':''}><span>${p.label}</span></label>`).join('');
     $('#page').onchange=e=>{if(e.target.name==='purpose'){rec.purpose=e.target.value;save({});$('#err').hidden=true;$('#page .qi').classList.remove('miss');}};
@@ -638,15 +653,16 @@ function scenePage(){
     };
   });
 }
-function inel(){showSurvey(1);$('#page').innerHTML=$('#tInel').innerHTML;store.del();}
+function inel(){showSurvey(1,'start');$('#page').innerHTML=$('#tInel').innerHTML;store.del();}
 function end(){
-  showSurvey(5);
+  showSurvey(5,'end');
   const face=!!live,net=!!(API&&formal&&pid);
   if(!net||rec.total_secs==null)rec.total_secs=Math.round((Date.now()-log.t_all)/1000);
   $('#page').innerHTML=$('#tEnd').innerHTML;setMail();
   $('#apiNote').textContent=API?'已接上試算表：受試者按「同意」後，整份作答會存進試算表。研究者預覽不會儲存。':'還沒接上試算表，作答不會儲存。';
   if(formal&&!net)store.del();else save({});
-  const done=(html)=>{$('#done').hidden=false;$('#done').innerHTML=html;};
+  const done=(html)=>{const d=$('#done');d.hidden=false;d.innerHTML=html;d.scrollIntoView({block:'nearest'});};
+  const thanks=()=>{$('#endT').textContent='感謝您的參與';$('#endH').hidden=true;$('#prog').style.width='100%';};
   const send=async v=>{
     const box=$('#page [data-q=final_consent]');box.disabled=true;
     done('<p>正在儲存，請先不要關閉頁面…</p>');
@@ -656,7 +672,7 @@ function end(){
       done('<p>沒有存成功，可能是網路不穩。請確認網路後再試一次。</p><div class="resume"><button type="button" class="primary" id="again">再試一次</button></div>');
       $('#again').onclick=()=>send(v);return;
     }
-    store.del();if(PUB&&!TEST)finished(true);
+    store.del();if(PUB&&!TEST)finished(true);thanks();
     done(v==='同意'?'<p>謝謝您，作答已經存好，可以直接關閉這個頁面。</p>':'<p>好的，這次的作答沒有存下來，也不會用於研究，可以直接關閉這個頁面。</p>');
     if(face)record(true);
   };
@@ -664,6 +680,7 @@ function end(){
     if(e.target.name!=='final_consent')return;
     rec.final_consent=e.target.value;
     if(net){send(rec.final_consent);return;}
+    thanks();
     done(rec.final_consent==='同意'?'<p>謝謝您，填答已完成，可以直接關閉這個頁面。</p>':'<p>好的，這次的作答不會用於研究，可以直接關閉這個頁面。</p>');
     if(face||!formal)record(face);
   };
@@ -672,7 +689,7 @@ function end(){
 /* 同一台裝置填過就不再重複作答 */
 function finished(set){try{if(set){localStorage.setItem('zhitou-done','1');return true;}return localStorage.getItem('zhitou-done')==='1';}catch{return false;}}
 function already(){
-  showSurvey(5);$('#page').onchange=null;
+  showSurvey(5,'end');$('#prog').style.width='100%';$('#page').onchange=null;
   $('#page').innerHTML='<h1>您已經完成填答</h1><div class="info"><p>謝謝您的參與，每個人填答一次就可以了，可以直接關閉這個頁面。</p></div><button type="button" class="linkbtn" id="other">這台裝置要換另一位填答</button>';
   $('#other').onclick=()=>{try{localStorage.removeItem('zhitou-done');}catch{}go('start');};
 }
@@ -768,7 +785,7 @@ const APP=[
   },
   async()=>{await page('trust1');showApp();},
   async()=>{await ai(T.m6);await choose([T.q7()]);say(T.q7());await ai(T.err[g().h]);log.te=Date.now();},
-  ()=>ai(['建議配置如下：',{html:alloc(BAD,'建議配置｜10 萬元')}],{delay:4000,stay:true}),
+  ()=>ai([{html:alloc(BAD,'建議配置｜10 萬元')}],{delay:4000,stay:true}),
   async()=>{
     await sleep(1500);
     const i=await choose(REPLY.map(r=>r[1]),'<p class="note">回覆前可以先看<button type="button" class="linkbtn" data-refs>情境與基金資料</button></p>');
@@ -794,7 +811,7 @@ const APP=[
 function showApp(){
   sv.hidden=true;av.hidden=false;setPurp();tip(WAIT);
   const u=[...flow.querySelectorAll('.msg.user')].pop();
-  if(u)pin(u);else{anchor=null;moved=false;fit();window.scrollTo(0,Math.max(0,av.getBoundingClientRect().top+scrollY));}
+  if(u)pin(u,true);else{anchor=null;moved=false;fit();window.scrollTo(0,Math.max(0,av.getBoundingClientRect().top+scrollY));}
 }
 async function app(from=0,html=''){
   rec.purpose=rec.purpose||PURP[0].label;
@@ -837,9 +854,9 @@ $('#fast').onchange=e=>{fast=e.target.checked;};
 $('#live').onclick=()=>{live=key;try{sessionStorage.removeItem(slot());sessionStorage.setItem(LIVE,key);}catch{}mode(true);$('#fast').checked=false;arm();go('start');};
 function mode(on){formal=on;document.body.classList.toggle('formal',on);$('#pv').hidden=on;}
 function toPreview(){store.del();live='';mode(false);go('start');}
-const PART={start:1,pre:2,scene:3,app:3,post1:4,post2:4,post3:4,check:5,open:5,demo:5};
+const PART={start:1,pre:2,scene:3,app:3,post1:4,post2:4,post3:4,check:5,open:5,demo:5,end:5};
 function resume(back){
-  const n=PART[back?.step]||1;run++;showSurvey(n);
+  const n=PART[back?.step]||1;run++;showSurvey(n,back?.step||'start');
   $('#page').onchange=null;
   $('#page').innerHTML=`<h1>要從哪裡繼續？</h1><div class="info"><p>剛才做到「第 ${n}／5 部分　${PARTS[n]}」，進度還在。</p></div><div class="resume"><button type="button" class="primary" data-r="go">繼續作答</button><button type="button" class="plain" data-r="new">從頭開始</button><button type="button" class="plain" data-r="pv">回到研究者預覽</button></div>`;
   $('.resume').onclick=e=>{
@@ -849,6 +866,13 @@ function resume(back){
     else toPreview();
   };
 }
+function welcomeBack(back){
+  const n=PART[back.step]||1,last=back.step==='end';showSurvey(n,back.step);
+  $('#page').onchange=null;
+  $('#page').innerHTML=`<h1>${last?'還差最後一步':'接著上次的地方繼續'}</h1><div class="info"><p>${last?'題目都答完了，只剩最後一個問題。':`您上次做到「第 ${n}／5 部分　${PARTS[n]}」，作答進度還在。`}</p></div><div class="resume"><button type="button" class="primary" id="goon">繼續作答</button></div><p style="margin-top:22px"><button type="button" class="linkbtn" id="other">這台裝置要換另一位填答</button></p>`;
+  $('#goon').onclick=()=>{back.rec.resumed=(back.rec.resumed||0)+1;go(back.step,back);};
+  $('#other').onclick=()=>{store.del();go('start');};
+}
 mailCheck();
 $('#apiWarn').textContent=API?'　已接上試算表。':'　還沒接上試算表，作答不會儲存。';
 mode(formal);
@@ -856,7 +880,7 @@ function arm(){
   /* 返回鍵：第一次先提醒，3 秒內再按一次才離開；同一個分頁重新開啟會接續 */
   const guard=()=>{try{history.pushState({z:1},'');}catch{}};
   addEventListener('pointerdown',guard,{once:true});
-  addEventListener('popstate',()=>{toast('再按一次返回會離開。作答進度會保留在這個分頁。');setTimeout(()=>addEventListener('pointerdown',guard,{once:true}),3000);});
+  addEventListener('popstate',()=>{toast(PUB?'再按一次返回會離開。進度會保留，再打開連結就能繼續。':'再按一次返回會離開。作答進度會保留在這個分頁。');setTimeout(()=>addEventListener('pointerdown',guard,{once:true}),3000);});
 }
 if(formal)arm();
 $('#refbtn').onclick=openRefs;
@@ -864,7 +888,10 @@ $('#closeRefs').onclick=closeRefs;
 scrim.onclick=closeRefs;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open)closeRefs();});
 const back=formal?store.get():null;
-if(live)resume(back);else if(PUB&&!TEST&&!back&&finished())already();else go(back?.step||'start',back?.step?back:undefined);
+if(live)resume(back);
+else if(PUB&&!TEST&&!back?.pid&&finished())already();
+else if(PUB&&back?.pid&&!stay)welcomeBack(back);
+else go(back?.step||'start',back?.step?back:undefined);
 }
 </script>
 </body>
