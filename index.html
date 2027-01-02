@@ -348,39 +348,39 @@ const T={
 const BAD=[[TECH,70],['穩盈貨幣市場基金',20],['穩利全球債券基金',10]];
 const GOOD=[[TECH+'（RR5）',0,70],['穩盈貨幣市場基金（RR1）',80,20],['穩利全球債券基金（RR2）',20,10]];
 
-const TRUST=['智投以專業、認真的態度協助我。','根據目前與智投的互動，我沒有理由懷疑它的能力。','我相信智投不會給我添麻煩。'];
+const TRUST=['智投以專業、認真的態度協助我。','根據目前與智投的互動，我沒有理由懷疑它的能力。','我相信智投不會因為疏忽而給我添麻煩。'];
 const PARTS=['','開始','基本問卷','情境體驗','體驗後問卷','最後幾題'];
 const PROG={start:4,pre:14,scene:24,app:30,trust1:38,post1:62,post2:70,post3:76,check:83,open:90,demo:95,end:98};
 const L7=['非常不同意','非常同意'];
 const P={
   pre:{part:2,title:'請先回答幾個基本問題',btn:'下一頁',blocks:[
-    {hint:'這幾題想了解您平常對 AI 的看法。1 代表非常不同意，7 代表非常同意。',src:'一般 AI 態度｜改編自 Schepman & Rodway（2020, 2023），正式版 20 題，以下為示意題項',items:[
-      ['l7','gaais1','我認為 AI 能為社會帶來許多好處。'],
-      ['l7','gaais2','在處理日常事務時，我願意使用 AI 系統。'],
-      ['l7','gaais3','我覺得 AI 的發展令人擔憂。']]},
-    {hint:'這幾題想了解您平常怎麼做決定。',src:'控制傾向｜改編自 Burger & Cooper（1979），正式版 20 題，以下為示意題項',items:[
-      ['l7','doc1','我喜歡自己做決定，而不是依賴別人。'],
-      ['l7','doc2','我希望能掌控自己生活中發生的事。'],
-      ['l7','doc3','遇到問題時，我比較喜歡自己處理。']]},
-    {hint:'這幾題想了解您對投資理財的熟悉程度。',src:'使用者的專業度｜改編自 Flynn & Goldsmith（1999），以下為示意題項',items:[
+    {hint:'這幾題想了解您平常對 AI 的看法。1 代表非常不同意，7 代表非常同意。',src:'一般 AI 態度｜改編自 Schepman & Rodway（2020, 2023）正向分量表第 14、7、17 題',items:[
+      ['l7','gaais1','AI 有很多有益的用途。'],
+      ['l7','gaais2','我有興趣在日常生活中使用 AI 系統。'],
+      ['l7','gaais3','未來 AI 普及後，社會上大部分的人都會受益。']]},
+    {hint:'這幾題想了解您平常怎麼做決定。',src:'控制傾向｜改編自 Burger & Cooper（1979）第 8、9、14 題',items:[
+      ['l7','doc1','我喜歡自己做決定。'],
+      ['l7','doc2','我喜歡掌控自己的人生。'],
+      ['l7','doc3','看到問題時，我寧願動手處理，也不想放著不管。']]},
+    {hint:'這幾題想了解您對投資理財的熟悉程度。',src:'使用者的專業度｜改編自 Flynn & Goldsmith（1999）定稿第 4、1、5 題，第 4 題由反向改為正向',items:[
       ['l7','know1','和多數人相比，我對投資理財相當了解。'],
       ['l7','know2','我很熟悉基金和資產配置。'],
       ['l7','know3','談到投資理財，我懂得不多。']]}
   ]},
   trust1:{part:3,title:'您目前對智投的印象',btn:'送出，回到對話',blocks:[
-    {hint:'請依剛才的對話作答，憑第一印象就可以。1 代表非常不同意，7 代表非常同意。',src:'失誤前認知信任｜改編自 McAllister（1995），保留 3 題；補救後以相同題項再測一次',items:TRUST.map((t,i)=>['l7','tpre'+(i+1),t])}
+    {hint:'請依剛才的對話作答，憑第一印象就可以。1 代表非常不同意，7 代表非常同意。',src:'失誤前認知信任｜改編自 McAllister（1995）認知信任前 3 題；補救後以相同題項再測一次',items:TRUST.map((t,i)=>['l7','tpre'+(i+1),t])}
   ]},
   post1:{part:4,title:'關於剛才的修正過程',btn:'下一頁',blocks:[
     {hint:'請回想智投修正建議的那段對話，依您當時的感受作答。',src:'認知負荷｜改編自 Paas（1992），單題 9 點',items:[
       ['l9','load','在這段修正過程中，您投入了多少心力？',['非常非常少','非常非常多']]]},
-    {hint:'以下各題，1 代表非常不同意，7 代表非常同意。',src:'認知適應：掌控感｜Hui & Bateson（1991）、Westphal et al.（2023），以下為示意題項',items:[
-      ['l7','mas1','我能掌控這次修正的結果。'],
-      ['l7','mas2','我能掌控這次修正的過程。'],
-      ['l7','mas3','我能影響這次修正的結果。']]},
-    {hint:'',src:'認知適應：自我提升｜Heatherton & Polivy（1991）、Mehler et al.（2024），以下為示意題項',items:[
-      ['l7','se1','和智投互動的過程中，我對自己的判斷感到滿意。'],
-      ['l7','se2','這次互動讓我對自己的判斷更有信心。'],
-      ['l7','se3','我覺得自己在這次互動中表現得很好。']]}
+    {hint:'以下各題，1 代表非常不同意，7 代表非常同意。',src:'認知適應：掌控感｜改編自 Yu et al.（2024）附錄一的 3 題掌控題，原始量表為 Pranić & Roehl（2013）',items:[
+      ['l7','mas1','我覺得自己能掌控這次的修正過程。'],
+      ['l7','mas2','我對這次的修正有影響力。'],
+      ['l7','mas3','我能影響智投最後提出的配置。']]},
+    {hint:'',src:'認知適應：自我提升｜改編自 Heatherton & Polivy（1991）表現分量表第 1、14、19 題，第 19 題由反向改為正向；和掌控感 3 題平均成認知適應',items:[
+      ['l7','se1','修正過程中，我對自己的判斷能力有信心。'],
+      ['l7','se2','修正過程中，我確信自己了解整個狀況。'],
+      ['l7','se3','修正過程中，我覺得自己表現得不錯。']]}
   ]},
   post2:{part:4,title:'您現在對智投的印象',btn:'下一頁',blocks:[
     {hint:'這 3 題前面也問過，請依您現在的感受作答。1 代表非常不同意，7 代表非常同意。',src:'補救後認知信任｜與失誤前相同的 3 題',items:TRUST.map((t,i)=>['l7','tpost'+(i+1),t])}
@@ -428,7 +428,7 @@ const JUMP=[['start','開始頁'],['pre','基本問卷'],['scene','情境說明'
 
 const qs=new URLSearchParams(location.search);
 let key=(qs.get('c')||location.hash.replace('#','')||'').toLowerCase();
-const LIVE='zhitou-live',BUILD='0101b';
+const LIVE='zhitou-live',BUILD='0102a';
 let live='';
 try{
   if(sessionStorage.getItem('zhitou-build')!==BUILD){Object.keys(sessionStorage).filter(k=>k.startsWith('zhitou-')).forEach(k=>sessionStorage.removeItem(k));sessionStorage.setItem('zhitou-build',BUILD);}
@@ -499,7 +499,7 @@ async function enroll(){
 const STEPNAME={pre:'基本問卷',scene:'情境說明',app:'智投對話',post1:'修正後問卷',post2:'第二次信任',post3:'決定',check:'檢核題',open:'開放題',demo:'基本資料',end:'結束頁'};
 const ping=s=>{if(API&&formal&&pid)fetch(API,{method:'POST',body:JSON.stringify({a:'step',pid,step:STEPNAME[s]}),keepalive:true}).catch(()=>{});};
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;};
-const REV=['gaais3','know3','ci3'];
+const REV=['know3','ci3'];
 /* 一位受試者的一列資料：[變項, 值, 題目或說明, 編碼] */
 function pack(){
   const d=[],add=(k,v,t,c='')=>d.push([k,v??'',t,c]),num=v=>v==null?'':Number(v);
